@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bathrooms by J. Blanton — Lead Follow Up Cadence Builder</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 18px;
+  background: #EDF1F7; color: #1f2733;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px; line-height: 1.45;
+}
+.wrap { max-width: 1000px; margin: 0 auto; }
+h1 { font-size: 24px; margin: 0 0 2px; color: #1F3864; letter-spacing:.2px; }
+.sub { color: #64748b; margin: 0 0 14px; font-size: 14px; }
+.panel { background: #fff; border: 1px solid #e1e8f0; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(16,32,64,.04); }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: #2E5C8A; margin: 0 0 10px; }
+/* summary */
+.summary { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { display: flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px; background: #f1f5fa; border: 1px solid #e3eaf2; font-size: 13px; color: #475569; }
+.chip b { font-size: 18px; color: #1F3864; }
+.chip.call b { color: #2E5C8A; } .chip.sms b { color: #2F8F6B; } .chip.email b { color: #C0763A; }
+/* controls */
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { border: 1px solid #cdd7e3; background: #fff; color: #1f2733; padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: .12s; }
+.btn:hover { background: #f4f7fb; }
+.btn-primary { background: #1F3864; color: #fff; border-color: #1F3864; }
+.btn-primary:hover { background: #2a4a82; }
+.btn-add { color: #fff; border: none; }
+.btn-add.call { background: #2E5C8A; } .btn-add.sms { background: #2F8F6B; } .btn-add.email { background: #C0763A; }
+.btn-add:hover { filter: brightness(1.07); }
+.btn-sm { padding: 4px 9px; font-size: 12px; }
+.spacer { flex: 1 1 auto; }
+.muted { color: #94a3b8; font-size: 12px; }
+/* personalize */
+.fields { display: flex; flex-wrap: wrap; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 3px; }
+.field label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #64748b; }
+.field input, .field select, .field textarea { border: 1px solid #cdd7e3; border-radius: 7px; padding: 7px 9px; font: inherit; font-size: 14px; background: #fff; }
+.field input { width: 170px; }
+/* phases + cards */
+.phase { margin-top: 16px; }
+.phase-head { display: flex; align-items: center; gap: 12px; background: #E7EDF6; border: 1px solid #d9e2ee; border-radius: 9px; padding: 9px 13px; }
+.phase-titles { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.phase-head .pname { font-weight: 700; color: #1F3864; font-size: 14px; }
+.phase-head .pmeta { color: #64748b; font-size: 12px; }
+.phase-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.phase-actions { display: flex; gap: 6px; }
+.pcount { font-size: 12px; color: #475569; background:#fff; border:1px solid #d9e2ee; border-radius:999px; padding:2px 9px; white-space: nowrap; }
+.empty { color: #94a3b8; font-size: 13px; padding: 8px 4px 2px; }
+.card { background: #fff; border: 1px solid #e6ebf2; border-left: 5px solid #999; border-radius: 9px; padding: 11px 13px; margin: 9px 0; }
+.card.call { border-left-color: #2E5C8A; } .card.sms { border-left-color: #2F8F6B; } .card.email { border-left-color: #C0763A; }
+.card-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.daybadge { background: #1F3864; color: #fff; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.chan { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.chan.call { background: #E8EEF6; color: #2E5C8A; } .chan.sms { background: #E3F1EB; color: #237a59; } .chan.email { background: #F6EBE0; color: #b06a2e; }
+.chan svg { width: 13px; height: 13px; }
+.time { color: #64748b; font-size: 13px; }
+.card-actions { margin-left: auto; display: flex; gap: 6px; }
+.icon-btn { border: 1px solid #dde4ec; background: #fff; border-radius: 6px; padding: 3px 8px; font-size: 12px; cursor: pointer; color: #475569; }
+.icon-btn:hover { background: #f4f7fb; }
+.icon-btn.del:hover { background: #fdecec; color: #b3261e; border-color: #f2c4c0; }
+.goal { margin: 8px 0 4px; font-weight: 600; font-size: 14px; }
+details { margin-top: 4px; }
+details > summary { cursor: pointer; color: #2E5C8A; font-size: 13px; font-weight: 600; list-style: none; display: inline-block; padding: 2px 0; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸ "; }
+details[open] > summary::before { content: "▾ "; }
+pre.script { background: #f7f9fc; border: 1px solid #e8edf4; border-radius: 7px; padding: 11px 13px; margin: 7px 0 2px; white-space: pre-wrap; word-wrap: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; color: #2b3646; }
+/* modal */
+.overlay { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: flex-start; justify-content: center; padding: 24px 14px; z-index: 50; overflow: auto; }
+.overlay.show { display: flex; }
+.modal { background: #fff; border-radius: 13px; width: 100%; max-width: 580px; padding: 18px 18px 20px; box-shadow: 0 18px 50px rgba(15,23,42,.28); }
+.modal h3 { margin: 0 0 14px; color: #1F3864; font-size: 18px; }
+.modal .field { margin-bottom: 12px; }
+.modal .field input, .modal .field select, .modal .field textarea { width: 100%; }
+.modal textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+.modal-actions { display: flex; gap: 8px; margin-top: 6px; }
+.note { font-size: 12px; color: #64748b; background: #f7f4ee; border: 1px solid #ece3d2; border-radius: 7px; padding: 8px 11px; margin-top: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: #475569; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.footer { text-align: center; color: #94a3b8; font-size: 12px; margin: 18px 0 4px; }
+@media (max-width: 560px) { .field input { width: 100%; } body { padding: 12px; } }
+@media print {
+  body { background: #fff; padding: 0; }
+  .no-print, .controls-panel, .overlay { display: none !important; }
+  .panel { box-shadow: none; border: none; padding: 4px 0; }
+  details > .script-wrap, pre.script { display: block !important; }
+  details > summary { display: none; }
+  .card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lead Follow Up Cadence Builder</h1>
+  <p class="sub">Bathrooms by J. Blanton Plumbing · build the cadence visually, channel by channel, with the script for every touch. Based on the Lead Follow Up Playbook.</p>
+
+  <div class="panel">
+    <h2>Your cadence at a glance</h2>
+    <div class="summary" id="summary"></div>
+  </div>
+
+  <div class="panel controls-panel no-print">
+    <h2>Step 1 · Build your cadence</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn btn-add call" data-add="call">+ Add Call</button>
+      <button class="btn btn-add sms" data-add="sms">+ Add SMS</button>
+      <button class="btn btn-add email" data-add="email">+ Add Email</button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" id="loadRec">Load recommended (21 days)</button>
+      <button class="btn" id="clearAll">Clear all</button>
+      <button class="btn" id="printBtn">Print / Export</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:#2E5C8A"></i> Call (live connect + voicemail)</span>
+      <span><i class="dot" style="background:#2F8F6B"></i> SMS (text)</span>
+      <span><i class="dot" style="background:#C0763A"></i> Email</span>
+    </div>
+    <div class="row" style="margin-top:13px; border-top:1px solid #eef2f7; padding-top:12px">
+      <span class="muted" style="font-weight:700">Phases:</span>
+      <button class="btn btn-sm" id="addPhase">+ Add phase</button>
+      <button class="btn btn-sm" id="resetPhases">Reset phases</button>
+      <span class="muted">Edit each phase name, day range and description on its header below.</span>
+    </div>
+  </div>
+
+  <div class="panel controls-panel no-print">
+    <h2>Step 2 · Personalize the scripts</h2>
+    <div class="fields">
+      <div class="field"><label>Rep name</label><input id="pRep" placeholder="[Rep]"></div>
+      <div class="field"><label>Phone number</label><input id="pNum" placeholder="[Number]"></div>
+      <div class="field"><label>Booking month</label><input id="pMon" placeholder="[Month]"></div>
+    </div>
+    <p class="muted" style="margin:9px 0 0">These fill the placeholders in every script automatically. [First Name] stays in place to personalize per lead.</p>
+  </div>
+
+  <div id="timeline"></div>
+
+  <p class="footer">Saved automatically on this device. Click any touch to view or edit its script.</p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="mTitle">Add touch</h3>
+    <div class="field"><label>Channel</label>
+      <select id="mChannel">
+        <option value="call">Call</option>
+        <option value="sms">SMS</option>
+        <option value="email">Email</option>
+      </select>
+    </div>
+    <div class="row">
+      <div class="field" style="flex:0 0 110px"><label>Day</label><input id="mDay" type="number" min="0" max="120" value="0"></div>
+      <div class="field" style="flex:1 1 auto"><label>Best time</label><input id="mTime" placeholder="e.g. Mid morning"></div>
+    </div>
+    <div class="field"><label>Objective</label><input id="mGoal" placeholder="e.g. Connect and book"></div>
+    <div class="field"><label>Script / template</label><textarea id="mScript"></textarea></div>
+    <div class="note" id="mNote">SMS compliance: text only 8 am to 9 pm local time, identify the company, honor STOP.</div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="mSave">Save touch</button>
+      <button class="btn" id="mCancel">Cancel</button>
+      <span class="spacer"></span>
+      <button class="btn icon-btn del" id="mDelete" style="display:none">Remove</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="phaseOverlay">
+  <div class="modal">
+    <h3 id="phTitle">Add phase</h3>
+    <div class="field"><label>Phase name</label><input id="phName" placeholder="e.g. Phase 1: Rapid Response"></div>
+    <div class="row">
+      <div class="field" style="flex:0 0 130px"><label>Starts on day</label><input id="phFrom" type="number" min="0" max="365" value="0"></div>
+      <div class="field" style="flex:0 0 150px"><label>Ends on day</label><input id="phTo" type="number" min="0" max="365" placeholder="blank = open end"></div>
+    </div>
+    <div class="field"><label>Description</label><input id="phDesc" placeholder="short description of this phase"></div>
+    <div class="note">Leave the end day blank for an open ended phase (such as the final breakup and beyond). Touches group into the phase whose day range covers their day.</div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="phSave">Save phase</button>
+      <button class="btn" id="phCancel">Cancel</button>
+      <span class="spacer"></span>
+      <button class="btn icon-btn del" id="phDelete" style="display:none">Remove</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var STORE_KEY = "jbp_cadence_v2";
+var PROFILE_KEY = "jbp_cadence_profile_v2";
+
+var CH = {
+  call:  { label: "Call",  color: "#2E5C8A" },
+  sms:   { label: "SMS",   color: "#2F8F6B" },
+  email: { label: "Email", color: "#C0763A" }
+};
+
+var ICON = {
+  call:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  sms:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 20l1-4.2a8.4 8.4 0 0 1-1-4.3 8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 9 8.4z"/></svg>',
+  email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
+};
+
+var DEFAULT_PHASES = [
+  { name: "Phase 1: Rapid Response", desc: "Maximum intensity while intent is hot.", fromDay: 0, toDay: 2 },
+  { name: "Phase 2: Active Pursuit", desc: "Steady, consistent contact.", fromDay: 3, toDay: 9 },
+  { name: "Phase 3: Value and Spacing", desc: "Slow down, keep adding value.", fromDay: 10, toDay: 20 },
+  { name: "Phase 4: Breakup", desc: "Graceful exit that often gets a reply.", fromDay: 21, toDay: null }
+];
+function defaultPhases() {
+  return DEFAULT_PHASES.map(function (p) {
+    return { id: uid(), name: p.name, desc: p.desc, fromDay: p.fromDay, toDay: p.toDay };
+  });
+}
+function rangeLabel(ph) {
+  return ph.toDay == null ? ("Day " + ph.fromDay + " and beyond") : ("Day " + ph.fromDay + " to " + ph.toDay);
+}
+function inPhase(day, ph) {
+  var hi = (ph.toDay == null) ? Infinity : ph.toDay;
+  return day >= ph.fromDay && day <= hi;
+}
+
+/* ---------- script library ---------- */
+var OPENER = "Hi, is this [First Name]? Hey [First Name], this is [Rep] with Bathrooms by J. Blanton Plumbing in Chicagoland. You just reached out about your bathroom project, and I am the person who will take care of you, so I wanted to connect right away while it is fresh. Did I catch you at an okay time?";
+var DISC = "If they answer, run discovery: which bathroom, shower or tub or a full remodel, why now, is a budget set, what timeline. Then position the value (the only Chicagoland remodeler with a plumbing license, full time employees and no subcontractors, a 100% satisfaction guarantee, 30,000+ homes over 30 years) and close to a free in home design consultation with two specific time options.";
+var VM1 = "Hi [First Name], this is [Rep] with Bathrooms by J. Blanton Plumbing. You just reached out about your bathroom project and I wanted to connect right away. I will text you too so you have my number. Call me back at [Number], talk soon.";
+var VMG = "Hi [First Name], [Rep] with J. Blanton again. I just missed you. Try me back at [Number] whenever works and I will get you taken care of.";
+var VM2 = "Hi [First Name], [Rep] again from J. Blanton. I would still love to help you get an exact price on your bathroom, no pressure, just a few quick questions. I am at [Number] whenever it is good for you.";
+var VM3 = "Hey [First Name], [Rep] with J. Blanton Plumbing. We are booking design consultations for [Month] and I would like to hold a spot for you. A quick call back to [Number] and I will get you set up.";
+var VM4 = "Hi [First Name], [Rep] from J. Blanton. I have not been able to reach you and I do not want to crowd you. If the timing is just off, let me know and I will check back later. My number is [Number].";
+var BREAKUP_CALL = "Hi [First Name], this is [Rep] with J. Blanton. I have tried a few times and I do not want to crowd you, so this will be my last call for now. I am going to close out your file. But if you ever want your bathroom done right the first time, my number is [Number] and our door is always open, literally, we keep coffee ready for our customers. Take care.";
+
+var SMS1 = "Hi [First Name], this is [Rep] with Bathrooms by J. Blanton Plumbing. I just tried calling about your bathroom project. When is a good time to connect? Reply STOP to opt out.";
+var SMS2 = "[First Name], it is [Rep] at J. Blanton. I can get you a firm price on your remodel with a free in home consult. Want me to hold a spot this week?";
+var SMS3 = "Hi [First Name], are you still interested in your bathroom project? Even a quick yes or not right now helps me know how to help. [Rep], J. Blanton.";
+var SMS4 = "[First Name], we are the only Chicagoland remodeler with a plumbing license and a 100% satisfaction guarantee. Worth a 10 minute call to see your options? [Rep]";
+var SMS5 = "Hi [First Name], our [Month] consult spots are filling up. Want me to save one for you before they are gone? No obligation. [Rep], J. Blanton.";
+var SMS6 = "[First Name], I will stop reaching out for now so I am not a pest. Whenever you are ready for your bathroom, just text this number and I will jump right on it. [Rep], J. Blanton.";
+
+var EMAIL1 = "Subject: Your bathroom project with J. Blanton, let us connect\n\nHi [First Name],\n\nThanks for reaching out about your bathroom project. My name is [Rep] and I will be your point of contact at Bathrooms by J. Blanton Plumbing.\n\nThe easiest next step is a free in home design consultation. We measure your space, show you wall systems and vanities, and give you an exact price, no guessing and no obligation.\n\nA few things that make us different: we are the only remodeler in Chicagoland that holds a plumbing license, we use full time employees and never subcontractors, and every project is backed by our 100% satisfaction guarantee.\n\nWhat is the best time to reach you this week? You can also reply here or call or text me directly at [Number].\n\n[Rep] | Bathrooms by J. Blanton Plumbing | [Number]";
+var EMAIL2 = "Subject: Why homeowners pick J. Blanton (and the plumbing license that matters)\n\nHi [First Name],\n\nChoosing a remodeler is really about trust. Here is why more than 30,000 Chicagoland homeowners have trusted us over the last 30 years:\n\n- The only remodeling company in the area with a plumbing license, so the work behind your walls is done right.\n- Full time employees only, never subcontractors, so the same team is accountable start to finish.\n- Licensed, bonded and insured, with a 100% satisfaction guarantee.\n- Customer Care for Life across 13 locations, with a service visit guaranteed within 24 hours in urgent situations.\n\nWhen can we set up your free consultation? Call or text me at [Number].\n\n[Rep] | Bathrooms by J. Blanton Plumbing | [Number]";
+var EMAIL3 = "Subject: What a Chicago bathroom remodel really costs in 2026\n\nHi [First Name],\n\nOne of the most common questions we hear is simple: what does this cost? Here is the honest picture for 2026.\n\nThe average full bathroom remodel in Chicago runs about $26,138. Shower options range from fiberglass around $10,500, to acrylic around $15,800, to custom tile around $21,500.\n\nBecause we buy factory direct, with no chain of middlemen, you get premium engineered stone wall systems at fair pricing, with a real warranty and easy maintenance.\n\nThe only way to get an exact number for your bathroom is the free in home consultation. Want me to set one up? Call or text [Number].\n\n[Rep] | Bathrooms by J. Blanton Plumbing | [Number]";
+var EMAIL4 = "Subject: Holding a design consultation spot for you\n\nHi [First Name],\n\nI do not want you to miss out, our design consultation calendar for [Month] is filling up.\n\nThe consult is free, takes about an hour, and you walk away with an exact price and a clear plan. Financing options are available if that helps with timing.\n\nReply with a day that works and I will lock it in for you. Prefer to talk first? Call or text me at [Number].\n\n[Rep] | Bathrooms by J. Blanton Plumbing | [Number]";
+var EMAIL5 = "Subject: Closing your file, but our door is always open\n\nHi [First Name],\n\nI have reached out a few times and do not want to fill your inbox, so I will close out your file for now.\n\nIf your plans change, even months from now, just reply to this email or text [Number] and I will pick right back up. And our door is genuinely always open, customers are welcome to stop by for a coffee any time.\n\nThanks for considering us for your home.\n\n[Rep] | Bathrooms by J. Blanton Plumbing | [Number]";
+
+function callScript(vm) { return OPENER + "\n\n" + DISC + (vm ? "\n\nVoicemail if no answer:\n" + vm : ""); }
+
+var DEFAULTS = {
+  call: callScript(null),
+  sms: "Hi [First Name], this is [Rep] with Bathrooms by J. Blanton Plumbing. [your message here] Reply STOP to opt out.",
+  email: "Subject: [subject line]\n\nHi [First Name],\n\n[your message here]\n\n[Rep] | Bathrooms by J. Blanton Plumbing | [Number]"
+};
+
+function recommended() {
+  var s = [
+    ["call", 0, "Within 5 minutes", "Connect and book. Leave Voicemail 1 if no answer.", callScript(VM1)],
+    ["sms", 0, "Right after the missed call", "Acknowledge and open a text thread.", SMS1],
+    ["email", 0, "Within 1 hour", "Introduce yourself, set expectations, offer the consult.", EMAIL1],
+    ["call", 0, "End of day, different time block", "Second live attempt at a different hour.", callScript(VMG)],
+    ["call", 1, "Mid morning", "Connect. Leave Voicemail 2.", callScript(VM2)],
+    ["sms", 1, "Early afternoon", "Offer to hold a consult slot this week.", SMS2],
+    ["call", 2, "Early evening, 5 to 7 pm", "Catch them after work hours.", callScript(null)],
+    ["email", 2, "Midday", "Why J. Blanton: the differentiators.", EMAIL2],
+    ["call", 4, "Late morning", "Connect. Leave Voicemail 3.", callScript(VM3)],
+    ["sms", 4, "Afternoon", "Light, low pressure check in.", SMS3],
+    ["call", 7, "Early evening", "New week, fresh live attempt.", callScript(null)],
+    ["email", 7, "Morning", "Cost transparency and what a remodel really costs.", EMAIL3],
+    ["call", 11, "Midday", "Connect. Leave Voicemail 4.", callScript(VM4)],
+    ["sms", 11, "Late afternoon", "Lead with a differentiator and a simple ask.", SMS4],
+    ["email", 16, "Morning", "Hold a spot, mention financing.", EMAIL4],
+    ["sms", 16, "Midday", "Light urgency: consult spots filling up.", SMS5],
+    ["call", 21, "Midday", "Final call. Leave the breakup voicemail.", BREAKUP_CALL],
+    ["sms", 21, "Afternoon", "Breakup text.", SMS6],
+    ["email", 21, "Afternoon", "Breakup email.", EMAIL5]
+  ];
+  return s.map(function (r, i) {
+    return { id: uid(), channel: r[0], day: r[1], time: r[2], goal: r[3], script: r[4], seq: i };
+  });
+}
+
+/* ---------- state ---------- */
+var seqCounter = 0;
+function uid() { return "t" + Date.now().toString(36) + (seqCounter++).toString(36) + Math.floor(Math.random() * 1000).toString(36); }
+
+var state = load();
+var profile = loadProfile();
+
+function load() {
+  var data = null;
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p && Array.isArray(p.steps)) data = p;
+    }
+  } catch (e) {}
+  if (!data) data = { steps: recommended() };
+  if (!Array.isArray(data.phases) || !data.phases.length) data.phases = defaultPhases();
+  data.phases.forEach(function (ph) { if (!ph.id) ph.id = uid(); if (typeof ph.toDay === "undefined") ph.toDay = null; });
+  return data;
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function loadProfile() {
+  try {
+    var raw = localStorage.getItem(PROFILE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { rep: "", num: "", mon: "" };
+}
+function saveProfile() {
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {}
+}
+
+/* ---------- helpers ---------- */
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+function applyProfile(text) {
+  var t = String(text);
+  if (profile.rep) t = t.split("[Rep]").join(profile.rep);
+  if (profile.num) t = t.split("[Number]").join(profile.num);
+  if (profile.mon) t = t.split("[Month]").join(profile.mon);
+  return t;
+}
+function sortedSteps() {
+  return state.steps.slice().sort(function (a, b) {
+    if (a.day !== b.day) return a.day - b.day;
+    return (a.seq || 0) - (b.seq || 0);
+  });
+}
+
+/* ---------- render ---------- */
+function render() {
+  renderSummary();
+  renderTimeline();
+  save();
+}
+
+function renderSummary() {
+  var c = { call: 0, sms: 0, email: 0 };
+  var maxDay = 0;
+  state.steps.forEach(function (s) { c[s.channel] = (c[s.channel] || 0) + 1; if (s.day > maxDay) maxDay = s.day; });
+  var total = state.steps.length;
+  var span = maxDay;
+  var html = "";
+  html += chip("", total, "touches");
+  html += chip("call", c.call, "calls");
+  html += chip("sms", c.sms, "texts");
+  html += chip("email", c.email, "emails");
+  html += chip("", span, span === 1 ? "day window" : "days");
+  document.getElementById("summary").innerHTML = html;
+}
+function chip(cls, n, label) {
+  return '<span class="chip ' + cls + '"><b>' + n + '</b> ' + label + "</span>";
+}
+
+function renderTimeline() {
+  var phases = state.phases.slice().sort(function (a, b) { return a.fromDay - b.fromDay; });
+  var steps = sortedSteps();
+  var assigned = {};
+  var html = "";
+  phases.forEach(function (ph) {
+    var items = steps.filter(function (s) { return !assigned[s.id] && inPhase(s.day, ph); });
+    items.forEach(function (s) { assigned[s.id] = true; });
+    html += phaseBlock(ph, items);
+  });
+  var orphans = steps.filter(function (s) { return !assigned[s.id]; });
+  if (orphans.length) html += orphanBlock(orphans);
+  document.getElementById("timeline").innerHTML = html;
+}
+
+function phaseBlock(ph, items) {
+  var n = items.length;
+  var h = '<div class="phase">';
+  h += '<div class="phase-head">';
+  h += '<div class="phase-titles"><span class="pname">' + esc(ph.name) + '</span>' +
+       '<span class="pmeta">' + esc(rangeLabel(ph)) + (ph.desc ? " · " + esc(ph.desc) : "") + '</span></div>';
+  h += '<div class="phase-right"><span class="pcount">' + n + ' touch' + (n === 1 ? "" : "es") + '</span>' +
+       '<span class="phase-actions no-print">' +
+       '<button class="icon-btn" data-editphase="' + ph.id + '">Edit</button>' +
+       '<button class="icon-btn del" data-delphase="' + ph.id + '">Remove</button>' +
+       '</span></div>';
+  h += '</div>';
+  if (!n) h += '<div class="empty">No touches in this phase yet.</div>';
+  else items.forEach(function (s) { h += cardHTML(s); });
+  h += '</div>';
+  return h;
+}
+
+function orphanBlock(items) {
+  var h = '<div class="phase">';
+  h += '<div class="phase-head" style="background:#FBEDED;border-color:#f1cfcf">';
+  h += '<div class="phase-titles"><span class="pname" style="color:#9b2c2c">Outside any phase</span>' +
+       '<span class="pmeta">These touches fall outside your phase day ranges. Adjust a phase range or the touch day.</span></div>';
+  h += '<div class="phase-right"><span class="pcount">' + items.length + '</span></div>';
+  h += '</div>';
+  items.forEach(function (s) { h += cardHTML(s); });
+  h += '</div>';
+  return h;
+}
+
+function cardHTML(s) {
+  var ch = CH[s.channel] || CH.call;
+  var disp = applyProfile(s.script);
+  var h = '<div class="card ' + s.channel + '">';
+  h += '<div class="card-top">';
+  h += '<span class="daybadge">Day ' + esc(s.day) + '</span>';
+  h += '<span class="chan ' + s.channel + '">' + (ICON[s.channel] || "") + esc(ch.label) + '</span>';
+  if (s.time) h += '<span class="time">' + esc(s.time) + '</span>';
+  h += '<span class="card-actions no-print">' +
+       '<button class="icon-btn" data-edit="' + s.id + '">Edit</button>' +
+       '<button class="icon-btn del" data-del="' + s.id + '">Remove</button>' +
+       '</span>';
+  h += '</div>';
+  if (s.goal) h += '<div class="goal">' + esc(s.goal) + '</div>';
+  h += '<details><summary>View script</summary><div class="script-wrap"><pre class="script">' + esc(disp) + '</pre></div></details>';
+  h += '</div>';
+  return h;
+}
+
+/* ---------- modal ---------- */
+var editingId = null;
+var overlay = document.getElementById("overlay");
+
+function openModal(step, presetChannel) {
+  editingId = step ? step.id : null;
+  document.getElementById("mTitle").textContent = step ? "Edit touch" : "Add touch";
+  var ch = step ? step.channel : (presetChannel || "call");
+  document.getElementById("mChannel").value = ch;
+  document.getElementById("mDay").value = step ? step.day : suggestDay();
+  document.getElementById("mTime").value = step ? (step.time || "") : "";
+  document.getElementById("mGoal").value = step ? (step.goal || "") : "";
+  document.getElementById("mScript").value = step ? step.script : DEFAULTS[ch];
+  document.getElementById("mDelete").style.display = step ? "inline-block" : "none";
+  updateNote(ch);
+  overlay.classList.add("show");
+  document.getElementById("mGoal").focus();
+}
+function closeModal() { overlay.classList.remove("show"); editingId = null; }
+function suggestDay() {
+  var max = 0; state.steps.forEach(function (s) { if (s.day > max) max = s.day; });
+  return state.steps.length ? max : 0;
+}
+function updateNote(ch) {
+  var n = document.getElementById("mNote");
+  if (ch === "sms") { n.style.display = "block"; n.textContent = "SMS compliance: text only 8 am to 9 pm local time, identify the company, honor STOP."; }
+  else if (ch === "call") { n.style.display = "block"; n.textContent = "Call window: 8 am to 9 pm local time. Vary the time of day across attempts."; }
+  else { n.style.display = "none"; }
+}
+
+document.getElementById("mChannel").addEventListener("change", function () {
+  var ch = this.value;
+  updateNote(ch);
+  // if adding new and script still equals a default, swap to the new channel default
+  var cur = document.getElementById("mScript").value;
+  if (!editingId && (cur === DEFAULTS.call || cur === DEFAULTS.sms || cur === DEFAULTS.email || cur.trim() === "")) {
+    document.getElementById("mScript").value = DEFAULTS[ch];
+  }
+});
+
+document.getElementById("mSave").addEventListener("click", function () {
+  var ch = document.getElementById("mChannel").value;
+  var day = parseInt(document.getElementById("mDay").value, 10);
+  if (isNaN(day) || day < 0) day = 0;
+  var time = document.getElementById("mTime").value.trim();
+  var goal = document.getElementById("mGoal").value.trim();
+  var script = document.getElementById("mScript").value;
+  if (editingId) {
+    var st = state.steps.filter(function (s) { return s.id === editingId; })[0];
+    if (st) { st.channel = ch; st.day = day; st.time = time; st.goal = goal; st.script = script; }
+  } else {
+    state.steps.push({ id: uid(), channel: ch, day: day, time: time, goal: goal, script: script, seq: Date.now() });
+  }
+  closeModal();
+  render();
+});
+document.getElementById("mCancel").addEventListener("click", closeModal);
+document.getElementById("mDelete").addEventListener("click", function () {
+  if (editingId) { state.steps = state.steps.filter(function (s) { return s.id !== editingId; }); }
+  closeModal();
+  render();
+});
+overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
+
+/* ---------- events ---------- */
+document.getElementById("timeline").addEventListener("click", function (e) {
+  if (!e.target.closest) return;
+  var ep = e.target.closest("[data-editphase]");
+  var dp = e.target.closest("[data-delphase]");
+  var ed = e.target.closest("[data-edit]");
+  var dl = e.target.closest("[data-del]");
+  if (ep) {
+    var pid = ep.getAttribute("data-editphase");
+    var ph = state.phases.filter(function (p) { return p.id === pid; })[0];
+    if (ph) openPhaseModal(ph);
+  } else if (dp) {
+    if (!confirm("Remove this phase? The touches stay and will regroup by day.")) return;
+    var pid2 = dp.getAttribute("data-delphase");
+    state.phases = state.phases.filter(function (p) { return p.id !== pid2; });
+    render();
+  } else if (ed) {
+    var id = ed.getAttribute("data-edit");
+    var st = state.steps.filter(function (s) { return s.id === id; })[0];
+    if (st) openModal(st);
+  } else if (dl) {
+    var id2 = dl.getAttribute("data-del");
+    state.steps = state.steps.filter(function (s) { return s.id !== id2; });
+    render();
+  }
+});
+
+var addBtns = document.querySelectorAll("[data-add]");
+for (var i = 0; i < addBtns.length; i++) {
+  addBtns[i].addEventListener("click", function () { openModal(null, this.getAttribute("data-add")); });
+}
+
+/* ---------- phase modal ---------- */
+var editingPhaseId = null;
+var phaseOverlay = document.getElementById("phaseOverlay");
+function suggestPhaseStart() {
+  var m = -1;
+  state.phases.forEach(function (p) { var t = (p.toDay == null ? p.fromDay : p.toDay); if (t > m) m = t; });
+  return m + 1;
+}
+function openPhaseModal(ph) {
+  editingPhaseId = ph ? ph.id : null;
+  document.getElementById("phTitle").textContent = ph ? "Edit phase" : "Add phase";
+  document.getElementById("phName").value = ph ? ph.name : "";
+  document.getElementById("phFrom").value = ph ? ph.fromDay : suggestPhaseStart();
+  document.getElementById("phTo").value = (ph && ph.toDay != null) ? ph.toDay : "";
+  document.getElementById("phDesc").value = ph ? (ph.desc || "") : "";
+  document.getElementById("phDelete").style.display = ph ? "inline-block" : "none";
+  phaseOverlay.classList.add("show");
+  document.getElementById("phName").focus();
+}
+function closePhaseModal() { phaseOverlay.classList.remove("show"); editingPhaseId = null; }
+document.getElementById("phSave").addEventListener("click", function () {
+  var name = document.getElementById("phName").value.trim() || "Untitled phase";
+  var from = parseInt(document.getElementById("phFrom").value, 10);
+  if (isNaN(from) || from < 0) from = 0;
+  var toRaw = document.getElementById("phTo").value.trim();
+  var to = (toRaw === "") ? null : parseInt(toRaw, 10);
+  if (to != null && (isNaN(to) || to < from)) to = from;
+  if (editingPhaseId) {
+    var ph = state.phases.filter(function (p) { return p.id === editingPhaseId; })[0];
+    if (ph) { ph.name = name; ph.fromDay = from; ph.toDay = to; ph.desc = document.getElementById("phDesc").value.trim(); }
+  } else {
+    state.phases.push({ id: uid(), name: name, fromDay: from, toDay: to, desc: document.getElementById("phDesc").value.trim() });
+  }
+  closePhaseModal();
+  render();
+});
+document.getElementById("phCancel").addEventListener("click", closePhaseModal);
+document.getElementById("phDelete").addEventListener("click", function () {
+  if (editingPhaseId) state.phases = state.phases.filter(function (p) { return p.id !== editingPhaseId; });
+  closePhaseModal();
+  render();
+});
+phaseOverlay.addEventListener("click", function (e) { if (e.target === phaseOverlay) closePhaseModal(); });
+document.getElementById("addPhase").addEventListener("click", function () { openPhaseModal(null); });
+document.getElementById("resetPhases").addEventListener("click", function () {
+  if (!confirm("Reset phases to the default four? Your touches are not affected.")) return;
+  state.phases = defaultPhases();
+  render();
+});
+
+document.getElementById("loadRec").addEventListener("click", function () {
+  if (state.steps.length && !confirm("Replace the current cadence with the recommended 21 day cadence?")) return;
+  state.steps = recommended();
+  render();
+});
+document.getElementById("clearAll").addEventListener("click", function () {
+  if (!state.steps.length) return;
+  if (!confirm("Remove all touches and start from scratch?")) return;
+  state.steps = [];
+  render();
+});
+document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+
+/* personalize */
+function bindProfile(inputId, key) {
+  var el = document.getElementById(inputId);
+  el.value = profile[key] || "";
+  el.addEventListener("input", function () { profile[key] = el.value.trim(); saveProfile(); renderTimeline(); });
+}
+bindProfile("pRep", "rep");
+bindProfile("pNum", "num");
+bindProfile("pMon", "mon");
+
+window.addEventListener("beforeprint", function () {
+  var d = document.querySelectorAll("details"); for (var i = 0; i < d.length; i++) d[i].setAttribute("open", "");
+});
+
+render();
+</script>
+</body>
+</html>
