@@ -191,8 +191,44 @@ pre.script { background: #f7f9fc; border: 1px solid #e8edf4; border-radius: 7px;
 
 <script>
 "use strict";
-var STORE_KEY = "jbp_cadence_v2";
+var SUPABASE_URL = "https://aokdhvatomorxbkljnjk.supabase.co";
+var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFva2RodmF0b21vcnhia2xqbmprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4Nzc3OTksImV4cCI6MjA5NzQ1Mzc5OX0.Mvghbc6FYBRbzbKClA2E-xSdWKtZz3-gNKwkF84TBoU";
 var PROFILE_KEY = "jbp_cadence_profile_v2";
+
+/* ---------- supabase helpers ---------- */
+function sbFetch(path, opts) {
+  return fetch(SUPABASE_URL + path, Object.assign({
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=minimal"
+    }
+  }, opts));
+}
+function loadFromSupabase(callback) {
+  sbFetch("/rest/v1/cadence_state?id=eq.singleton&select=steps,phases")
+    .then(function(r){ return r.json(); })
+    .then(function(rows) {
+      var row = rows && rows[0];
+      if (row && Array.isArray(row.steps) && row.steps.length) {
+        callback({ steps: row.steps, phases: row.phases || [] });
+      } else {
+        callback(null);
+      }
+    })
+    .catch(function(){ callback(null); });
+}
+var saveTimer = null;
+function saveToSupabase() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function() {
+    sbFetch("/rest/v1/cadence_state?id=eq.singleton", {
+      method: "PATCH",
+      body: JSON.stringify({ steps: state.steps, phases: state.phases })
+    }).catch(function(){});
+  }, 600);
+}
 
 var CH = {
   call:  { label: "Call",  color: "#2E5C8A" },
@@ -287,25 +323,18 @@ function recommended() {
 var seqCounter = 0;
 function uid() { return "t" + Date.now().toString(36) + (seqCounter++).toString(36) + Math.floor(Math.random() * 1000).toString(36); }
 
-var state = load();
+var state = { steps: [], phases: [] };
 var profile = loadProfile();
 
-function load() {
-  var data = null;
-  try {
-    var raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      var p = JSON.parse(raw);
-      if (p && Array.isArray(p.steps)) data = p;
-    }
-  } catch (e) {}
+function initState(data) {
   if (!data) data = { steps: recommended() };
   if (!Array.isArray(data.phases) || !data.phases.length) data.phases = defaultPhases();
   data.phases.forEach(function (ph) { if (!ph.id) ph.id = uid(); if (typeof ph.toDay === "undefined") ph.toDay = null; });
-  return data;
+  state.steps = data.steps;
+  state.phases = data.phases;
 }
 function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  saveToSupabase();
 }
 function loadProfile() {
   try {
@@ -600,7 +629,12 @@ window.addEventListener("beforeprint", function () {
   var d = document.querySelectorAll("details"); for (var i = 0; i < d.length; i++) d[i].setAttribute("open", "");
 });
 
-render();
+/* ---------- boot ---------- */
+document.getElementById("timeline").innerHTML = '<p style="padding:20px;color:#64748b;text-align:center">Carregando cadência…</p>';
+loadFromSupabase(function(data) {
+  initState(data);
+  render();
+});
 </script>
 </body>
 </html>
